@@ -1,13 +1,47 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="text-xl font-bold text-gray-800">Inventory Transactions</h2>
+        <h2 class="text-xl font-bold text-pink-800">Inventory Transactions</h2>
     </x-slot>
 
     <div x-data="{ openForm: false, openEdit: false, openDelete: false, selected: {} }" class="p-6">
+        @if (session('success'))
+            <script>
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Success!',
+                    text: '{{ session('success') }}',
+                    showConfirmButton: false,
+                    timer: 2000
+                })
+            </script>
+        @endif
+
+        @if (session('error'))
+            <script>
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Oops...',
+                    text: '{{ session('error') }}',
+                    confirmButtonColor: '#e11d48', // Tailwind rose-600
+                })
+            </script>
+        @endif
+
+        @if ($errors->any())
+            <script>
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Validation Error',
+                    html: `{!! implode('<br>', $errors->all()) !!}`,
+                    confirmButtonColor: '#e11d48',
+                })
+            </script>
+        @endif
 
         {{-- ✅ Add Stock-Out Button --}}
         <div class="flex justify-end mb-4">
-            <button @click="openForm = true" class="px-4 py-2 bg-green-600 text-white rounded-lg whitespace-nowrap">
+            <button @click="openForm = true"
+                class="px-4 py-2 bg-pink-600 hover:bg-pink-700 text-white rounded-lg shadow-md">
                 + Record Stock-Out
             </button>
         </div>

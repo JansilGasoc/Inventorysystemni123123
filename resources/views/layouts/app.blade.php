@@ -7,24 +7,32 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ config('app.name', 'Laravel') }}</title>
 
+    <head>
+        {{-- Add this in your layout head --}}
+        <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+    </head>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="font-sans antialiased">
+<body class="font-sans antialiased ">
     <div x-data="{ sidebarOpen: false }" class="h-screen flex bg-gray-100">
         <aside :class="{ 'translate-x-0': sidebarOpen, '-translate-x-full': !sidebarOpen }"
             class="fixed z-30 inset-y-0 left-0 w-64 transition transform bg-white border-r border-gray-200 overflow-y-auto lg:translate-x-0 lg:static lg:inset-0">
 
             <div class="flex flex-col h-full">
-                <div class="flex items-center justify-between px-4 py-3 border-b">
+                <div class="flex items-center justify-between px-4 py-3 border-b px-2">
                     <a href="{{ route('dashboard') }}" class="flex items-center space-x-2">
-                        <div class="h-8 w-8 bg-indigo-600 rounded-lg flex items-center justify-center">
-                            <span class="text-white font-bold text-sm">PBP</span>
+                        <div class="h-12 w-12 bg-pink-600 rounded-lg flex items-center justify-center">
+                            <span class="text-white font-bold text-sm p-4">PBP</span>
                         </div>
-                        <span class="font-bold text-lg text-gray-800">Princes Beauty Products</span>
+                        <span class="text-3xl italic text-pink-500" style="font-family: 'Great Vibes', cursive;">
+                            Princes Beauty Products
+                        </span>
                     </a>
                     <button @click="sidebarOpen = false" class="lg:hidden text-gray-600 hover:text-gray-800">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -72,7 +80,9 @@
                             d="M4 6h16M4 12h16M4 18h16"></path>
                     </svg>
                 </button>
-                <h1 class="text-lg font-semibold text-gray-800">Princes Beauty Products</h1>
+                <span class="text-3xl italic text-pink-500" style="font-family: 'Great Vibes', cursive;">
+                    Princes Beauty Products
+                </span>
                 <div class="w-6"></div>
             </header>
 
@@ -84,7 +94,7 @@
                 </header>
             @endif
 
-            <main class="flex-1 overflow-y-auto bg-gray-50">
+            <main class="flex-1 overflow-y-auto bg-gradient-to-br from-pink-200 via-pink-300 to-pink-400">
                 {{ $slot }}
             </main>
         </div>

@@ -13,19 +13,26 @@ Route::get('/', function () {
 });
 
 Route::get('/dashboard', function () {
-    // Calculate stock levels from inventory_transactions
+    // Calculate stock per product
+
     $productStock = InventoryTransaction::select(
         'product_id',
         DB::raw("SUM(CASE WHEN type = 'stock-in' THEN quantity ELSE -quantity END) as stock")
     )
         ->groupBy('product_id')
+        ->pluck('stock', 'product_id');
+
+    $outOfStockProducts = Product::whereIn(
+        'id', collect($productStock)->filter(fn ($qty) => $qty <= 0)->keys()
+    )->get();
+
+    $expiredProducts = Product::whereNotNull('expiration_date')
+        ->whereDate('expiration_date', '<', now())
         ->get();
 
-    $outOfStock = $productStock->where('stock', '<=', 0)->count();
-    $expired = Product::whereDate('expiry_date', '<', now())->count(); // if products table has expiry_date
-    $inStock = $productStock->where('stock', '>', 0)->count();
+    $allProducts = Product::all();
 
-    return view('dashboard', compact('outOfStock', 'expired', 'inStock'));
+    return view('dashboard', compact('allProducts', 'outOfStockProducts', 'expiredProducts'));
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {

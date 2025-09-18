@@ -1,70 +1,118 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Dashboard') }}
-        </h2>
+        <h2 class="text-xl font-bold text-pink-700">Dashboard</h2>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="py-8 px-6 space-y-8">
 
-                <!-- Out of Stock Products -->
-                <div class="bg-white p-6 rounded-lg shadow">
-                    <h3 class="text-lg font-semibold mb-4">Out of Stock Products</h3>
-                    <p class="text-3xl font-bold text-red-600">{{ $outOfStock }}</p>
+        {{-- 🎠 All Products Carousel --}}
+        <div class="bg-white p-6 rounded-lg shadow">
+            <h3 class="text-lg font-semibold text-gray-800 mb-4">All Products</h3>
+
+            <div class="swiper">
+                <div class="swiper-wrapper">
+                    @foreach ($allProducts as $product)
+                        <div class="swiper-slide">
+                            <div class="flex flex-col items-center bg-gray-50 rounded-lg p-3 shadow">
+                                @if ($product->image)
+                                    <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->brand }}"
+                                        class="w-24 h-24 object-cover rounded-lg mb-2">
+                                @else
+                                    <div class="w-24 h-24 flex items-center justify-center bg-gray-200 rounded-lg mb-2">
+                                        <span class="text-gray-500 text-sm">No Img</span>
+                                    </div>
+                                @endif
+                                <p class="text-sm font-medium text-gray-700">{{ $product->brand }}</p>
+                                <p class="text-xs text-gray-500">₱{{ number_format($product->price, 2) }}</p>
+                            </div>
+                        </div>
+                    @endforeach
                 </div>
 
-                <!-- Expired Products -->
-                <div class="bg-white p-6 rounded-lg shadow">
-                    <h3 class="text-lg font-semibold mb-4">Expired Products</h3>
-                    <p class="text-3xl font-bold text-yellow-500">{{ $expired }}</p>
-                </div>
-
-            </div>
-
-            <!-- Chart -->
-            <div class="bg-white p-6 mt-6 rounded-lg shadow">
-                <h3 class="text-lg font-semibold mb-4">Stock Overview</h3>
-                <canvas id="statusChart"></canvas>
+                {{-- Swiper Controls --}}
+                <div class="swiper-button-prev text-pink-600"></div>
+                <div class="swiper-button-next text-pink-600"></div>
+                <div class="swiper-pagination"></div>
             </div>
         </div>
+
+        {{-- ⚠️ Out of Stock --}}
+        <div class="bg-white p-6 rounded-lg shadow">
+            <h3 class="text-lg font-semibold text-yellow-600 mb-4">
+                Out of Stock ({{ $outOfStockProducts->count() }})
+            </h3>
+            <div class="flex flex-wrap gap-4">
+                @forelse($outOfStockProducts as $product)
+                    <div class="flex flex-col items-center">
+                        @if ($product->image)
+                            <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->brand }}"
+                                class="w-20 h-20 object-cover rounded border border-yellow-400 shadow">
+                        @else
+                            <div
+                                class="w-20 h-20 flex items-center justify-center bg-yellow-50 rounded border border-yellow-400">
+                                <span class="text-xs text-yellow-600">No Img</span>
+                            </div>
+                        @endif
+                        <p class="text-xs mt-1 text-center text-yellow-700">{{ $product->brand }}</p>
+                    </div>
+                @empty
+                    <p class="text-gray-500 text-sm">No out-of-stock products 🎉</p>
+                @endforelse
+            </div>
+        </div>
+
+        {{-- ⛔ Expired --}}
+        <div class="bg-white p-6 rounded-lg shadow">
+            <h3 class="text-lg font-semibold text-red-600 mb-4">
+                Expired Products ({{ $expiredProducts->count() }})
+            </h3>
+            <div class="flex flex-wrap gap-4">
+                @forelse($expiredProducts as $product)
+                    <div class="flex flex-col items-center">
+                        @if ($product->image)
+                            <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->brand }}"
+                                class="w-20 h-20 object-cover rounded border border-red-400 shadow">
+                        @else
+                            <div
+                                class="w-20 h-20 flex items-center justify-center bg-red-50 rounded border border-red-400">
+                                <span class="text-xs text-red-600">No Img</span>
+                            </div>
+                        @endif
+                        <p class="text-xs mt-1 text-center text-red-700">{{ $product->brand }}</p>
+                        <span class="text-[10px] text-red-600">Exp: {{ $product->expiration_date }}</span>
+                    </div>
+                @empty
+                    <p class="text-gray-500 text-sm">No expired products 🎉</p>
+                @endforelse
+            </div>
+        </div>
+
     </div>
 
-    <!-- Pass PHP data to JS -->
+    {{-- ✅ SwiperJS --}}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
     <script>
-        window.dashboardData = {
-            outOfStock: {{ $outOfStock }},
-            expired: {{ $expired }}
-        };
-    </script>
-
-    <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script>
-        document.addEventListener("DOMContentLoaded", () => {
-            const data = window.dashboardData;
-
-            const ctx = document.getElementById("statusChart");
-            new Chart(ctx, {
-                type: "bar",
-                data: {
-                    labels: ["Out of Stock", "Expired"],
-                    datasets: [{
-                        label: "Products",
-                        data: [data.outOfStock, data.expired],
-                        backgroundColor: ["#ef4444", "#facc15"],
-                    }]
+        new Swiper('.swiper', {
+            slidesPerView: 3,
+            spaceBetween: 16,
+            loop: true,
+            pagination: {
+                el: '.swiper-pagination',
+                clickable: true,
+            },
+            navigation: {
+                nextEl: '.swiper-button-next',
+                prevEl: '.swiper-button-prev',
+            },
+            breakpoints: {
+                640: {
+                    slidesPerView: 4
                 },
-                options: {
-                    responsive: true,
-                    scales: {
-                        y: {
-                            beginAtZero: true
-                        }
-                    }
-                }
-            });
+                1024: {
+                    slidesPerView: 6
+                },
+            }
         });
     </script>
 </x-app-layout>

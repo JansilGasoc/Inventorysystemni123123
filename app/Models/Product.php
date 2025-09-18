@@ -10,17 +10,18 @@ class Product extends Model
 {
     //
     use LogsActivity;
+
     protected $fillable = [
 
         'category_id',
         'supplier_id',
         'sku',
+        'image',
         'brand',
         'description',
         'price',
         'stock_quantity',
         'expiration_date',
-
 
     ];
 

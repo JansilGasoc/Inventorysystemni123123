@@ -32,27 +32,47 @@ class ProductController extends Controller
             'expiration_date' => 'required|date',
             'category_id' => 'required|exists:categories,id',
             'supplier_id' => 'required|exists:suppliers,id',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,gif|max:4096',
         ]);
+        if ($request->hasFile('image')) {
+            $validated['image'] = $request->file('image')->store('products', 'public');
+        }
+        try {
+            Product::create($validated);
 
-        Product::create($validated);
-
-        return redirect()->route('product.index')->with('success', 'Product added successfully.');
+            return redirect()->route('product.index')->with('success', 'Product added successfully!');
+        } catch (\Exception $e) {
+            return back()->with('error', 'Something went wrong. Please try again.');
+        }
     }
 
     public function update(Request $request, Product $product)
     {
         $validated = $request->validate([
             'brand' => 'required|string|max:255',
-            'sku' => 'required|string|max:255|unique:products,sku,' . $product->id,
+            'sku' => 'required|string|max:255|unique:products,sku,'.$product->id,
             'price' => 'required|numeric',
             'expiration_date' => 'nullable|date',
             'category_id' => 'required|exists:categories,id',
             'supplier_id' => 'required|exists:suppliers,id',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,gif|max:4096',
         ]);
 
-        $product->update($validated);
+        if ($request->hasFile('image')) {
+            // delete old image if exists
+            if ($product->image && \Illuminate\Support\Facades\Storage::disk('public')->exists($product->image)) {
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($product->image);
+            }
 
-        return redirect()->route('product.index')->with('success', 'Product updated successfully.');
+            $validated['image'] = $request->file('image')->store('products', 'public');
+        }
+        try {
+            $product->update($validated);
+
+            return redirect()->route('product.index')->with('success', 'Product updated successfully!');
+        } catch (\Exception $e) {
+            return back()->with('error', 'Something went wrong. Please try again.');
+        }
     }
 
     public function destroy(Product $product)

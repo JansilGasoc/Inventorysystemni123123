@@ -1,9 +1,42 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="text-xl font-bold text-gray-800">Products</h2>
+        <h2 class="text-xl font-bold text-pink-700">Products</h2>
     </x-slot>
 
     <div x-data="{ openForm: false, editMode: false, product: {} }" class="p-6">
+        @if (session('success'))
+            <script>
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Success!',
+                    text: '{{ session('success') }}',
+                    showConfirmButton: false,
+                    timer: 2000
+                })
+            </script>
+        @endif
+
+        @if (session('error'))
+            <script>
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Oops...',
+                    text: '{{ session('error') }}',
+                    confirmButtonColor: '#e11d48', // Tailwind rose-600
+                })
+            </script>
+        @endif
+
+        @if ($errors->any())
+            <script>
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Validation Error',
+                    html: `{!! implode('<br>', $errors->all()) !!}`,
+                    confirmButtonColor: '#e11d48',
+                })
+            </script>
+        @endif
 
         {{-- ✅ Add Button --}}
         <div class="flex justify-end mb-4">
@@ -61,9 +94,10 @@
             <div class="bg-white w-full max-w-lg rounded-lg shadow-lg p-6">
                 <h3 class="text-lg font-semibold mb-4" x-text="editMode ? 'Edit Product' : 'Add Product'"></h3>
 
-                <form method="POST" :action="editMode ? '/products/' + product.id : '{{ route('products.store') }}'">
+                <form method="POST"
+                    :action="editMode ? '/products/' + product.id : '{{ route('products.store') }}'"enctype="multipart/form-data">
                     @csrf<form method="POST"
-                        :action="editMode ? '/products/' + product.id : '{{ route('products.store') }}'">
+                        :action="editMode ? '/products/' + product.id : '{{ route('products.store') }}'"enctype="multipart/form-data">
                         @csrf
                         <template x-if="editMode">
                             <input type="hidden" name="_method" value="PUT">
@@ -116,6 +150,8 @@
                                 @endforeach
                             </select>
                         </div>
+                        <label for="image">Product Image</label>
+                        <input type="file" name="image" id="image" class="block mt-2">
 
                         <div class="flex justify-end space-x-2 mt-4">
                             <button type="button" @click="openForm = false"
