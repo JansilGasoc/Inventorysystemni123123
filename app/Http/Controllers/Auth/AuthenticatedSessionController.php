@@ -28,7 +28,15 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        $user = $request->user();
+
+        if ($user->role === 'staff') {
+            return redirect()->intended('/dashboard');
+        }
+        Auth::logout();
+
+        return redirect('/login')->withErrors(['email' => 'Access denied. staff only.']);
+
     }
 
     /**
