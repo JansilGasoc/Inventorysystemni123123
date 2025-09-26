@@ -22,8 +22,26 @@
                                         <span class="text-gray-500 text-sm">No Img</span>
                                     </div>
                                 @endif
+
                                 <p class="text-sm font-medium text-gray-700">{{ $product->brand }}</p>
                                 <p class="text-xs text-gray-500">₱{{ number_format($product->price, 2) }}</p>
+
+                                {{-- ✅ Show stats --}}
+                                @php
+                                    $stats = $transactionStats->get($product->id);
+                                @endphp
+
+                                <div class="mt-2 text-[11px] text-gray-600 space-y-1">
+                                    <p>Sold: <span class="font-semibold text-green-600">
+                                            {{ $stats->total_sold ?? 0 }}
+                                        </span></p>
+                                    <p>Expired: <span class="font-semibold text-red-600">
+                                            {{ $stats->total_expired ?? 0 }}
+                                        </span></p>
+                                    <p>Damaged: <span class="font-semibold text-yellow-600">
+                                            {{ $stats->total_damaged ?? 0 }}
+                                        </span></p>
+                                </div>
                             </div>
                         </div>
                     @endforeach

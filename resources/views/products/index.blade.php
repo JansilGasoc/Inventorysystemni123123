@@ -51,10 +51,10 @@
             <table class="min-w-full border-collapse border border-gray-200">
                 <thead class="bg-gray-100">
                     <tr>
-                        <th class="px-4 py-2">ID</th>
                         <th class="px-4 py-2">Brand</th>
                         <th class="px-4 py-2">Category</th>
                         <th class="px-4 py-2">Supplier</th>
+                        <th class="px-4 py-2">Stock quantity</th>
                         <th class="px-4 py-2">Price</th>
                         <th class="px-4 py-2">Expiration Date</th>
                         <th class="px-4 py-2 text-center">Actions</th>
@@ -63,10 +63,11 @@
                 <tbody>
                     @foreach ($products as $p)
                         <tr class="border-t text-center">
-                            <td class="px-4 py-2">{{ $p->id }}</td>
+
                             <td class="px-4 py-2">{{ $p->brand }}</td>
                             <td class="px-4 py-2">{{ $p->category->name ?? 'N/A' }}</td>
                             <td class="px-4 py-2">{{ $p->supplier->name ?? 'N/A' }}</td>
+                            <td class="px-4 py-2">{{ $p->stock_quantity }}</td>
                             <td class="px-4 py-2">₱{{ number_format($p->price, 2) }}</td>
                             <td class="px-4 py-2">{{ $p->expiration_date }}</td>
                             <td class="px-4 py-2 text-center space-x-2">
@@ -120,7 +121,11 @@
                             <input type="number" step="0.01" name="price" class="w-full border rounded px-3 py-2"
                                 x-model="product.price">
                         </div>
-
+                        <div class="mb-3">
+                            <label class="block font-medium">Stock Quantity</label>
+                            <input type="number" step="0.01" name="stock_quantity"
+                                class="w-full border rounded px-3 py-2" x-model="product.stock_quantity">
+                        </div>
                         <div class="mb-3">
                             <label class="block font-medium">Expiration Date</label>
                             <input type="date" name="expiration_date" class="w-full border rounded px-3 py-2"

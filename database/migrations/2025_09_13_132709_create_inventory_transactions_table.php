@@ -15,8 +15,9 @@ return new class extends Migration
             $table->id();
             $table->foreignId('product_id')->constrained()->cascadeOnDelete();
             $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
-            $table->string('type');
-            $table->integer('quantity');
+            $table->enum('direction', ['IN', 'OUT'])->comment('IN = stock increase, OUT = stock decrease');
+            $table->string('type')->comment('Reason for transaction, e.g., Expired, Damaged');
+            $table->integer('stock_quantity');
             $table->dateTime('transaction_date');
             $table->text('notes')->nullable();
             $table->timestamps();

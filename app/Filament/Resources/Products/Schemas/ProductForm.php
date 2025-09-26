@@ -3,8 +3,8 @@
 namespace App\Filament\Resources\Products\Schemas;
 
 use Filament\Forms\Components\DatePicker;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
 
 class ProductForm
@@ -13,10 +13,10 @@ class ProductForm
     {
         return $schema
             ->components([
-                TextInput::make('category_id')
+                TextInput::make('category_name')
                     ->required()
                     ->numeric(),
-                TextInput::make('supplier_id')
+                TextInput::make('supplier_name')
                     ->required()
                     ->numeric(),
                 TextInput::make('sku')

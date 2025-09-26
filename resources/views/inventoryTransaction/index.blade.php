@@ -42,7 +42,7 @@
         <div class="flex justify-end mb-4">
             <button @click="openForm = true"
                 class="px-4 py-2 bg-pink-600 hover:bg-pink-700 text-white rounded-lg shadow-md">
-                + Record Stock-Out
+                + Record transaction
             </button>
         </div>
 
@@ -51,11 +51,8 @@
             <table class="min-w-full border-collapse border border-gray-200">
                 <thead class="bg-gray-100">
                     <tr>
-                        <th class="px-4 py-2 text-left">ID</th>
                         <th class="px-4 py-2 text-left">Product</th>
                         <th class="px-4 py-2 text-left">Type</th>
-                        <th class="px-4 py-2 text-left">Quantity</th>
-                        <th class="px-4 py-2 text-left">Staff</th>
                         <th class="px-4 py-2 text-left">Date</th>
                         <th class="px-4 py-2 text-left">Notes</th>
                         <th class="px-4 py-2 text-center">Actions</th>
@@ -64,7 +61,6 @@
                 <tbody>
                     @forelse($transactions as $t)
                         <tr class="border-t">
-                            <td class="px-4 py-2 whitespace-nowrap">{{ $t->id }}</td>
                             <td class="px-4 py-2 whitespace-nowrap">{{ $t->product->brand ?? 'N/A' }}</td>
                             <td class="px-4 py-2 whitespace-nowrap">
                                 <span
@@ -72,10 +68,9 @@
                                     {{ ucfirst($t->type) }}
                                 </span>
                             </td>
-                            <td class="px-4 py-2 whitespace-nowrap">{{ $t->quantity }}</td>
-                            <td class="px-4 py-2 whitespace-nowrap">{{ $t->user->name ?? 'N/A' }}</td>
+
                             <td class="px-4 py-2 whitespace-nowrap">{{ $t->transaction_date }}</td>
-                            <td class="px-4 py-2">{{ $t->notes }}</td>
+                            <td class="px-4 py-2">{{ $t->notes ?? 'N/A' }}</td>
                             <td class="px-4 py-2 text-center whitespace-nowrap">
                                 <div class="flex items-center justify-center space-x-2">
                                     <button @click="selected = {{ $t->toJson() }}; openEdit = true"
@@ -106,7 +101,7 @@
         <div x-show="openForm" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
             x-cloak>
             <div class="bg-white w-full max-w-md rounded-lg shadow-lg p-6">
-                <h3 class="text-lg font-semibold mb-4">Record Stock-Out</h3>
+                <h3 class="text-lg font-semibold mb-4">Record Stock</h3>
                 <form method="POST" action="{{ route('transactions.store') }}">
                     @csrf
                     <div class="mb-3">
@@ -123,13 +118,16 @@
                         <label class="block font-medium text-gray-700">Type</label>
                         <select name="type"
                             class="w-full border-gray-300 rounded-md shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50">
-                            <option value="stock-out">Stock-Out (Sale)</option>
+                            <option value="damaged">Damaged</option>
                             <option value="expiry">Expiry</option>
+                            <option value="stock-in">Stock-in</option>
+                            <option value="sold">sold</option>
+
                         </select>
                     </div>
                     <div class="mb-3">
                         <label class="block font-medium text-gray-700">Quantity</label>
-                        <input type="number" name="quantity"
+                        <input type="number" name="stock_quantity"
                             class="w-full border-gray-300 rounded-md shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
                             required>
                     </div>
@@ -159,15 +157,21 @@
                 <form method="POST" :action="`/transactions/${selected.id}`">
                     @csrf
                     @method('PUT')
+
                     <div class="mb-3">
-                        <label class="block font-medium text-gray-700">Quantity</label>
-                        <input type="number" name="quantity" x-model="selected.quantity"
-                            class="w-full border-gray-300 rounded-md shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
-                            required>
+                        <label class="block font-medium text-gray-700">Type</label>
+                        <select name="type"
+                            class="w-full border-gray-300 rounded-md shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50">
+                            <option value="damaged">Damaged</option>
+                            <option value="expiry">Expiry</option>
+                            <option value="stock-in">Stock-in</option>
+                            <option value="sold">sold</option>
+
+                        </select>
                     </div>
                     <div class="mb-3">
                         <label class="block font-medium text-gray-700">Notes</label>
-                        <textarea name="notes" x-model="selected.notes"
+                        <textarea name="notes"
                             class="w-full border-gray-300 rounded-md shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"></textarea>
                     </div>
                     <div class="flex justify-end space-x-2 mt-4">

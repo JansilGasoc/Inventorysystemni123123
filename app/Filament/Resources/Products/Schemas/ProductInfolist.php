@@ -11,16 +11,13 @@ class ProductInfolist
     {
         return $schema
             ->components([
-                TextEntry::make('category_id')
-                    ->numeric(),
-                TextEntry::make('supplier_id')
-                    ->numeric(),
+                TextEntry::make('category.name')   // ✅ relationship
+                    ->label('Category'),
+                TextEntry::make('supplier.name')
+                    ->label('Supplier'),
                 TextEntry::make('sku')
                     ->label('SKU'),
                 TextEntry::make('brand'),
-                TextEntry::make('description')
-                    ->placeholder('-')
-                    ->columnSpanFull(),
                 TextEntry::make('price')
                     ->money(),
                 TextEntry::make('stock_quantity')

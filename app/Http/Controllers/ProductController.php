@@ -32,6 +32,7 @@ class ProductController extends Controller
             'expiration_date' => 'required|date',
             'category_id' => 'required|exists:categories,id',
             'supplier_id' => 'required|exists:suppliers,id',
+            'stock_quantity' => 'required|integer|min:1',
             'image' => 'nullable|image|mimes:jpg,jpeg,png,gif|max:4096',
         ]);
         if ($request->hasFile('image')) {

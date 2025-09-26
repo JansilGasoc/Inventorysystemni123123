@@ -27,13 +27,18 @@ class InventoryTransactionController extends Controller
     {
         $validated = $request->validate([
             'product_id' => 'required|exists:products,id',
-            'type' => 'required|in:stock-out,expiry',
-            'quantity' => 'required|integer',
+            'type' => 'required|in:stock-in,expiry,damaged,sold',
+            'stock_quantity' => 'required|integer|min:1',
             'notes' => 'nullable|string',
         ]);
 
         $validated['user_id'] = Auth::id();
         $validated['transaction_date'] = now();
+
+        // Direction: purchased increases stock, expiry/damaged decrease
+        $validated['direction'] = $validated['type'] === 'stock-in'
+            ? 'IN'
+            : 'OUT';
 
         InventoryTransaction::create($validated);
 
@@ -43,19 +48,29 @@ class InventoryTransactionController extends Controller
 
     public function update(Request $request, InventoryTransaction $transaction)
     {
-        $data = $request->validate([
-            'quantity' => 'required|integer|min:0',
+        $validated = $request->validate([
+            'type' => 'required|in:stock-in,expiry,damaged,sold',
             'notes' => 'nullable|string',
         ]);
 
-        $transaction->update($data);
+        $validated['user_id'] = Auth::id();
+        $validated['transaction_date'] = now();
 
-        return redirect()->back()->with('success', 'Transaction updated.');
+        // Direction: purchased increases stock, expiry/damaged decrease
+        $validated['direction'] = $validated['type'] === 'stock-in'
+            ? 'IN'
+            : 'OUT';
+
+        $transaction->update($validated);
+
+        return redirect()->route('transactions.index')
+            ->with('success', 'Transaction recorded successfully.');
     }
 
     public function destroy(InventoryTransaction $transaction)
     {
         $transaction->delete();
+
         return redirect()->back()->with('success', 'Transaction deleted.');
     }
 }

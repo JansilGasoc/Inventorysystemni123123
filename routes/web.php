@@ -15,24 +15,31 @@ Route::get('/', function () {
 Route::get('/dashboard', function () {
     // Calculate stock per product
 
-    $productStock = InventoryTransaction::select(
-        'product_id',
-        DB::raw("SUM(CASE WHEN type = 'stock-in' THEN quantity ELSE -quantity END) as stock")
-    )
-        ->groupBy('product_id')
-        ->pluck('stock', 'product_id');
-
-    $outOfStockProducts = Product::whereIn(
-        'id', collect($productStock)->filter(fn ($qty) => $qty <= 0)->keys()
-    )->get();
-
-    $expiredProducts = Product::whereNotNull('expiration_date')
-        ->whereDate('expiration_date', '<', now())
-        ->get();
-
     $allProducts = Product::all();
 
-    return view('dashboard', compact('allProducts', 'outOfStockProducts', 'expiredProducts'));
+    // Out of stock
+    $outOfStockProducts = Product::where('stock_quantity', '<=', 0)->get();
+
+    // Expired products
+    $expiredProducts = Product::whereDate('expiration_date', '<', now())->get();
+
+    // Stats per product (purchase, expired, damaged)
+    $transactionStats = InventoryTransaction::select(
+        'product_id',
+        DB::raw("SUM(CASE WHEN type = 'sold' THEN stock_quantity ELSE 0 END) as total_sold"),
+        DB::raw("SUM(CASE WHEN type = 'expiry' THEN stock_quantity ELSE 0 END) as total_expired"),
+        DB::raw("SUM(CASE WHEN type = 'damaged' THEN stock_quantity ELSE 0 END) as total_damaged")
+    )
+        ->groupBy('product_id')
+        ->get()
+        ->keyBy('product_id'); // Easier lookup in Blade
+
+    return view('dashboard', compact(
+        'allProducts',
+        'outOfStockProducts',
+        'expiredProducts',
+        'transactionStats'
+    ));
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
